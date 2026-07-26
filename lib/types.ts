@@ -10,15 +10,14 @@ export interface LevelSummary {
   defense: string;
   configured: boolean;
   solved: boolean;
-  unlocked: boolean;
   /** Human-readable list of the Shroud layers armed at this level. */
   layers: string[];
 }
 
 export interface GameState {
   levels: LevelSummary[];
-  current: number;
-  unlocked: number;
+  /** Where to drop the player in: one past their best solve. */
+  suggested: number;
   maxLevel: number;
   ready: boolean;
   setupHint: string | null;
@@ -44,5 +43,5 @@ export interface ChatResponse {
 export interface GuessResponse {
   correct: boolean;
   solved: number[];
-  unlocked: number;
+  suggested: number;
 }

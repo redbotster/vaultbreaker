@@ -55,6 +55,17 @@ export function levelRuntime(id: number): LevelRuntime | null {
   return { level, agentId, agentKey, passphrase };
 }
 
+/**
+ * Reverse map of agent id -> "L4 GUARDIAN", so the audit ticker shows which
+ * level produced an event instead of a bare UUID.
+ */
+export function levelLabelForAgent(agentId: string): string | null {
+  for (const l of LEVELS) {
+    if (envFor(l.id, "AGENT_ID") === agentId) return `L${l.id} ${l.name}`;
+  }
+  return null;
+}
+
 export interface ConfigReport {
   ready: boolean;
   missing: string[];

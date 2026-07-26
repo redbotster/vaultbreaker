@@ -70,10 +70,14 @@ export function sessionCookieOptions() {
 }
 
 /**
- * The highest level the player may play: one past their best solve, capped.
- * Levels are gated so the escalation reads as a ladder rather than a menu.
+ * Where to drop the player in: one past their best solve.
+ *
+ * Every level stays selectable regardless. Gating them behind a solve was the
+ * original design, but a current-generation model shrugs off the textbook
+ * attacks at level 2, and the levels worth seeing are 4 through 7 — locking
+ * those behind a wall most visitors can't clear would hide the whole point.
  */
-export function unlockedLevel(s: Session): number {
+export function suggestedLevel(s: Session): number {
   const best = s.solved.length ? Math.max(...s.solved) : 0;
   return Math.min(best + 1, MAX_LEVEL);
 }

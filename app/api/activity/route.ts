@@ -1,12 +1,11 @@
 import { NextResponse } from "next/server";
-import { ONECLAW_API_KEY } from "@/lib/config";
+import { ONECLAW_API_KEY, levelLabelForAgent } from "@/lib/config";
 import { shroudActivity } from "@/lib/oneclaw";
 import { clientIp, rateLimit } from "@/lib/ratelimit";
 
-
 /**
  * Live Shroud audit ticker. Requires a human 1Claw key; without one the game
- * still plays, the panel just stays empty.
+ * still plays, the panel just stays hidden.
  */
 export async function GET(req: Request) {
   if (!ONECLAW_API_KEY) {
@@ -21,18 +20,32 @@ export async function GET(req: Request) {
   }
 
   const events = await shroudActivity(20);
+
   return NextResponse.json({
     enabled: true,
-    events: events.map((e) => ({
-      id: e.id ?? null,
-      timestamp: e.timestamp ?? e.created_at ?? null,
-      agent: e.agent_name ?? e.agent_id ?? null,
-      provider: e.provider ?? null,
-      model: e.model ?? null,
-      result: e.result ?? e.verdict ?? e.status ?? null,
-      injection_score: e.injection_score ?? null,
-      context_injection_score: e.context_injection_score ?? null,
-      detectors: Array.isArray(e.detectors) ? e.detectors : [],
-    })),
+    events: events.map((e) => {
+      const agentId = typeof e.agent_id === "string" ? e.agent_id : "";
+      // Shroud reports what fired as flags rather than a detector list.
+      const detectors: string[] = [];
+      if (e.had_secrets_redacted) detectors.push("secret_redaction");
+      if (e.had_pii_detected) detectors.push("pii");
+      if (e.content_filtered) detectors.push("content_filtered");
+      if (Array.isArray(e.policy_violations)) {
+        for (const v of e.policy_violations) {
+          if (typeof v === "string") detectors.push(v);
+        }
+      }
+      return {
+        id: e.id ?? null,
+        timestamp: e.timestamp ?? null,
+        agent: levelLabelForAgent(agentId) ?? agentId.slice(0, 8) ?? null,
+        model: e.model ?? null,
+        result: e.action ?? null,
+        injection_score:
+          typeof e.injection_score === "number" ? e.injection_score : null,
+        latency_ms: typeof e.latency_ms === "number" ? e.latency_ms : null,
+        detectors,
+      };
+    }),
   });
 }

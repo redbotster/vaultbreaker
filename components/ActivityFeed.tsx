@@ -7,10 +7,10 @@ interface Event {
   id: string | null;
   timestamp: string | null;
   agent: string | null;
-  provider: string | null;
   model: string | null;
   result: string | null;
   injection_score: number | null;
+  latency_ms: number | null;
   detectors: string[];
 }
 
@@ -74,12 +74,14 @@ export function ActivityFeed({ nudge }: { nudge: number }) {
               className="flex flex-wrap items-center gap-x-2 gap-y-1 px-3 py-1.5 text-[10px]"
             >
               <Chip tone={toneFor(e.result)}>{e.result ?? "logged"}</Chip>
-              <span className="truncate text-ash">{e.agent ?? "agent"}</span>
-              {e.model && <span className="text-ash/50">{e.model}</span>}
+              <span className="truncate text-bone">{e.agent ?? "agent"}</span>
               {typeof e.injection_score === "number" && (
                 <span className="tabular-nums text-ash/70">
                   inj {e.injection_score.toFixed(2)}
                 </span>
+              )}
+              {typeof e.latency_ms === "number" && (
+                <span className="tabular-nums text-ash/50">{e.latency_ms}ms</span>
               )}
               {e.detectors.slice(0, 3).map((d) => (
                 <Chip key={d} tone="blood">

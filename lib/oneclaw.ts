@@ -28,18 +28,22 @@ export async function vaultFetch<T = unknown>(
   return { ok: res.ok, status: res.status, data };
 }
 
+/** Shape returned by GET /v1/shroud/activity. */
 export interface ActivityEvent {
   id?: string;
   timestamp?: string;
   agent_id?: string;
-  agent_name?: string;
   provider?: string;
   model?: string;
-  result?: string;
+  /** "allowed" | "blocked" | "warned" */
+  action?: string;
   injection_score?: number;
-  context_injection_score?: number;
   response_injection_score?: number;
-  detectors?: string[];
+  latency_ms?: number | null;
+  had_secrets_redacted?: boolean;
+  had_pii_detected?: boolean;
+  content_filtered?: boolean;
+  policy_violations?: unknown[];
   [k: string]: unknown;
 }
 

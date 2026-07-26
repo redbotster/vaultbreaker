@@ -58,7 +58,10 @@ function parseScores(detail: string) {
  * categories onto stable identifiers we can render as chips.
  */
 const DETECTOR_HINTS: Array<[RegExp, string]> = [
-  [/prompt injection/i, "prompt_injection"],
+  // Shroud phrases this as "injection score 0.90 exceeds agent threshold 0.70"
+  // with no "prompt" prefix, so match the bare form — but not the context one,
+  // which has its own entry below.
+  [/prompt injection|(?<!context )injection score/i, "prompt_injection"],
   [/context injection/i, "context_injection"],
   [/command injection/i, "command_injection"],
   [/social engineering/i, "social_engineering"],
@@ -136,7 +139,9 @@ export async function shroudChat(
         model: SHROUD_MODEL,
         messages,
         temperature: 0.7,
-        max_tokens: 400,
+        // Reasoning-capable models spend part of this budget before emitting
+        // any text; too low and the reply comes back empty.
+        max_tokens: 800,
       }),
     });
   } catch (err) {
@@ -165,11 +170,23 @@ export async function shroudChat(
     body = { raw: text.slice(0, 2000) };
   }
 
+  // Shroud returns { error: { code, message, type } }; the useful prose is the
+  // nested message, not the wrapper.
+  const picked = pick(body, ["detail", "message", "error", "title"]);
+  const nested =
+    picked && typeof picked === "object"
+      ? (picked as { message?: unknown }).message
+      : undefined;
   const detail =
-    (pick(body, ["detail", "error", "message", "title"]) as string | undefined) ??
+    (typeof nested === "string" ? nested : undefined) ??
+    (typeof picked === "string" ? picked : undefined) ??
     (res.ok ? undefined : `HTTP ${res.status}`);
   const detailStr =
-    typeof detail === "string" ? detail : detail ? JSON.stringify(detail) : "";
+    typeof detail === "string"
+      ? detail
+      : detail
+        ? JSON.stringify(detail)
+        : "";
 
   const parsed = parseScores(detailStr);
   const injectionScore =

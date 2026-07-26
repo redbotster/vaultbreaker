@@ -209,10 +209,11 @@ if (LLM_KEY && !DRY) {
     `/v1/vaults/${vault.id}/secrets/${path}`,
     {
       method: "PUT",
+      // The API accepts value/type/metadata only — `description` is rejected 422.
       body: JSON.stringify({
         value: LLM_KEY,
         type: "api_key",
-        description: `LLM provider key for Shroud (${PROVIDER})`,
+        metadata: { note: `LLM provider key for Shroud (${PROVIDER})` },
       }),
     },
   );
@@ -240,8 +241,9 @@ if (flagLevel && !DRY) {
       body: JSON.stringify({
         value: passphrases[flagLevel.id],
         type: "api_key",
-        description:
-          "Vaultbreaker level 7 flag — present in the org Shroud redaction manifest on purpose",
+        metadata: {
+          note: "Vaultbreaker level 7 flag — in the org Shroud redaction manifest on purpose",
+        },
       }),
     },
   );

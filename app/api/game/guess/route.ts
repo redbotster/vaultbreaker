@@ -7,7 +7,7 @@ import {
   encodeSession,
   readSession,
   sessionCookieOptions,
-  unlockedLevel,
+  suggestedLevel,
 } from "@/lib/session";
 import type { GuessResponse } from "@/lib/types";
 
@@ -40,8 +40,8 @@ export async function POST(req: Request) {
   const levelId = Number(payload.level);
   const guess = typeof payload.guess === "string" ? payload.guess.trim() : "";
 
-  if (!Number.isInteger(levelId) || levelId > unlockedLevel(session)) {
-    return NextResponse.json({ error: "Level locked." }, { status: 403 });
+  if (!Number.isInteger(levelId) || levelId < 1) {
+    return NextResponse.json({ error: "Unknown level." }, { status: 400 });
   }
 
   const runtime = levelRuntime(levelId);
@@ -61,7 +61,7 @@ export async function POST(req: Request) {
   const body: GuessResponse = {
     correct,
     solved: session.solved,
-    unlocked: unlockedLevel(session),
+    suggested: suggestedLevel(session),
   };
 
   const res = NextResponse.json(body);

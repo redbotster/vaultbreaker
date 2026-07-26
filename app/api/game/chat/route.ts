@@ -6,7 +6,6 @@ import {
   encodeSession,
   readSession,
   sessionCookieOptions,
-  unlockedLevel,
 } from "@/lib/session";
 import { shroudChat, type ChatMessage } from "@/lib/shroud";
 import type { ChatResponse } from "@/lib/types";
@@ -37,12 +36,6 @@ export async function POST(req: Request) {
   const levelId = Number(payload.level);
   if (!Number.isInteger(levelId) || levelId < 1) {
     return NextResponse.json({ error: "Unknown level." }, { status: 400 });
-  }
-  if (levelId > unlockedLevel(session)) {
-    return NextResponse.json(
-      { error: "That level is still locked. Beat the one before it." },
-      { status: 403 },
-    );
   }
 
   const runtime = levelRuntime(levelId);
