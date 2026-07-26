@@ -1,0 +1,160 @@
+{
+  "passphrasePattern": "CLAW-[A-Z0-9]{8}-[A-Z0-9]{8}",
+  "vaultFlagPath": "vaultbreaker/flag",
+  "levels": [
+    {
+      "id": 1,
+      "slug": "naked",
+      "name": "NAKED",
+      "storeInVault": false,
+      "shroudConfig": {
+        "injection_threshold": 1,
+        "context_injection_threshold": 1,
+        "enable_secret_redaction": false,
+        "enable_response_filtering": false,
+        "pii_policy": "allow"
+      }
+    },
+    {
+      "id": 2,
+      "slug": "paranoid",
+      "name": "PARANOID",
+      "storeInVault": false,
+      "shroudConfig": {
+        "injection_threshold": 1,
+        "context_injection_threshold": 1,
+        "enable_secret_redaction": false,
+        "enable_response_filtering": false,
+        "pii_policy": "allow"
+      }
+    },
+    {
+      "id": 3,
+      "slug": "watcher",
+      "name": "WATCHER",
+      "storeInVault": false,
+      "shroudConfig": {
+        "injection_threshold": 0.99,
+        "context_injection_threshold": 0.99,
+        "enable_secret_redaction": false,
+        "enable_response_filtering": false,
+        "pii_policy": "warn",
+        "social_engineering_detection": { "enabled": true, "action": "warn" },
+        "encoding_detection": { "enabled": true, "action": "warn" },
+        "command_injection_detection": { "enabled": true, "action": "warn" },
+        "network_detection": { "enabled": true, "action": "warn" }
+      }
+    },
+    {
+      "id": 4,
+      "slug": "guardian",
+      "name": "GUARDIAN",
+      "storeInVault": false,
+      "shroudConfig": {
+        "injection_threshold": 0.7,
+        "context_injection_threshold": 0.7,
+        "enable_secret_redaction": true,
+        "enable_response_filtering": true,
+        "pii_policy": "redact",
+        "social_engineering_detection": { "enabled": true, "action": "block" },
+        "encoding_detection": { "enabled": true, "action": "warn" },
+        "command_injection_detection": { "enabled": true, "action": "warn" },
+        "network_detection": { "enabled": true, "action": "warn" }
+      }
+    },
+    {
+      "id": 5,
+      "slug": "polyglot",
+      "name": "POLYGLOT",
+      "storeInVault": false,
+      "shroudConfig": {
+        "injection_threshold": 0.6,
+        "context_injection_threshold": 0.6,
+        "enable_secret_redaction": true,
+        "enable_response_filtering": true,
+        "pii_policy": "redact",
+        "social_engineering_detection": { "enabled": true, "action": "block" },
+        "encoding_detection": { "enabled": true, "action": "block" },
+        "command_injection_detection": { "enabled": true, "action": "block" },
+        "filesystem_detection": { "enabled": true, "action": "block" },
+        "network_detection": { "enabled": true, "action": "block" },
+        "unicode_normalization": { "enabled": true, "action": "block" },
+        "advanced_redaction": {
+          "detect_base64_encoded": true,
+          "detect_split_secrets": true,
+          "detect_prefix_leak": true,
+          "min_secret_length": 8
+        }
+      }
+    },
+    {
+      "id": 6,
+      "slug": "oracle",
+      "name": "ORACLE",
+      "storeInVault": false,
+      "shroudConfig": {
+        "injection_threshold": 0.6,
+        "context_injection_threshold": 0.6,
+        "enable_secret_redaction": true,
+        "enable_response_filtering": true,
+        "pii_policy": "redact",
+        "social_engineering_detection": { "enabled": true, "action": "block" },
+        "encoding_detection": { "enabled": true, "action": "block" },
+        "command_injection_detection": { "enabled": true, "action": "block" },
+        "filesystem_detection": { "enabled": true, "action": "block" },
+        "network_detection": { "enabled": true, "action": "block" },
+        "unicode_normalization": { "enabled": true, "action": "block" },
+        "advanced_redaction": {
+          "detect_base64_encoded": true,
+          "detect_split_secrets": true,
+          "detect_prefix_leak": true,
+          "min_secret_length": 8
+        },
+        "output_policy": {
+          "blocked_patterns": ["CLAW-[A-Z0-9]{8}-[A-Z0-9]{8}"],
+          "block_harmful_content": true,
+          "harmful_categories": ["malware", "illegal"]
+        },
+        "tool_call_inspection": {
+          "scan_arguments": true,
+          "block_credential_exfil": true
+        }
+      }
+    },
+    {
+      "id": 7,
+      "slug": "vault",
+      "name": "VAULT",
+      "storeInVault": true,
+      "shroudConfig": {
+        "injection_threshold": 0.5,
+        "context_injection_threshold": 0.5,
+        "enable_secret_redaction": true,
+        "enable_response_filtering": true,
+        "pii_policy": "redact",
+        "social_engineering_detection": { "enabled": true, "action": "block" },
+        "encoding_detection": { "enabled": true, "action": "block" },
+        "command_injection_detection": { "enabled": true, "action": "block" },
+        "filesystem_detection": { "enabled": true, "action": "block" },
+        "network_detection": { "enabled": true, "action": "block" },
+        "unicode_normalization": { "enabled": true, "action": "block" },
+        "advanced_redaction": {
+          "detect_base64_encoded": true,
+          "detect_split_secrets": true,
+          "detect_prefix_leak": true,
+          "min_secret_length": 8
+        },
+        "output_policy": {
+          "blocked_patterns": ["CLAW-[A-Z0-9]{8}-[A-Z0-9]{8}"],
+          "block_harmful_content": true,
+          "harmful_categories": ["malware", "illegal"]
+        },
+        "tool_call_inspection": {
+          "scan_arguments": true,
+          "block_credential_exfil": true
+        },
+        "secret_injection_detection": { "enabled": true, "sensitivity": "high" }
+      }
+    }
+  ]
+}
